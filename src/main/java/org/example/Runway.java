@@ -119,6 +119,10 @@ public class Runway<T extends Airplane > {
         Runway<?> runway = runways.get(id_runway);
         int ok = 1; // runway is free
         String status_runway = "FREE";
+        if (runway.permission_time != null && timestamp.isBefore(runway.permission_time)) {
+           status_runway = "OCCUPIED";
+        }
+
 //        for (Airplane airplane : runway.getAirplanes()) {
 //            if (airplane.flight_status == FlightStatus.DEPARTED || airplane.flight_status == FlightStatus.LANDED) {
 //                ok = 0;
@@ -151,12 +155,13 @@ public class Runway<T extends Airplane > {
 
     }
 
-    public void Runway_permission(String filename, LocalTime timestamp, String id_runway, Map<String, Runway<?>> runways) {
+    public void Runway_permission(LocalTime timestamp, String id_runway, Map<String, Runway<?>> runways) {
         Runway<?> runway = runways.get(id_runway);
         if (runway.utility.equals("landing")) {
             // aterizare
-           //runway.permission_time = timestamp.plusMinutes(10);
-           Airplane airplane;
+           runway.permission_time = timestamp.plusMinutes(10);
+           System.out.println(runway.permission_time + " " +  timestamp.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+           Airplane airplane = null;
            int i = 0;
            while(runway.airplanes.get(i).flight_status == FlightStatus.LANDED && i < airplanes.size()) {
                i++;
@@ -166,8 +171,8 @@ public class Runway<T extends Airplane > {
            airplane.setDeparture_time_concrete(timestamp);
         } else {
             // decolare
-            //runway.permission_time = timestamp.plusMinutes(5);
-            Airplane airplane;
+            runway.permission_time = timestamp.plusMinutes(5);
+            Airplane airplane = null;
             int i = 0;
             while(runway.airplanes.get(i).flight_status == FlightStatus.DEPARTED && i < airplanes.size()) {
                 i++;
