@@ -5,6 +5,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.io.File;
 import java.io.FileWriter;
@@ -28,8 +29,16 @@ public class Main {
 
                     String[] parts = line.split(" - ");
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
-                    LocalTime timestamp = LocalTime.parse(parts[0]);
-                    String command = parts[1];
+                    LocalTime timestamp = null;
+                    try {
+                        timestamp = LocalTime.parse(parts[0], formatter); // Parsăm timestamp-ul
+                    } catch (DateTimeParseException e) {
+                        // Tratarea erorii de parsare
+                        System.out.println("Eroare la parsarea timestamp-ului: " + parts[0]);
+                        // Poți să setezi un timestamp implicit, de exemplu:
+                        timestamp = LocalTime.of(0, 0, 0); // Setăm un timestamp implicit la 00:00:00
+                    }
+                    String command = (parts.length > 1) ? parts[1] : "";
 
                     if (command.equals("add_runway_in_use")) {
                         String id = parts[2];
@@ -125,6 +134,7 @@ public class Main {
                         String id_runway = parts[2];
                         //System.out.println(timestamp);
                         Runway<?> runway = runways.get(id_runway);
+
                         runway.Runway_permission(timestamp, id_runway, runways);
 
                     }
