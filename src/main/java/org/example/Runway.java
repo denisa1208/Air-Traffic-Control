@@ -128,11 +128,6 @@ public class Runway<T extends Airplane > {
 //        }
 
 
-        System.out.println(id_runway + " - " + status_runway);
-        for (Airplane airplane : runway.getAirplanes()) {
-            System.out.println(airplane.toString());
-        }
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH-mm-ss");
         String date = timestamp.format(formatter);
         String outputFile = "src/main/resources/" + filename + "/runway_info_" + id_runway + "_" + date + ".out";
@@ -160,10 +155,10 @@ public class Runway<T extends Airplane > {
         Runway<?> runway = runways.get(id_runway);
         if (runway.utility.equals("landing")) {
             // aterizare
-           runway.permission_time = timestamp.plusMinutes(10);
+           //runway.permission_time = timestamp.plusMinutes(10);
            Airplane airplane;
            int i = 0;
-           while(runway.airplanes.get(i).flight_status == FlightStatus.LANDED) {
+           while(runway.airplanes.get(i).flight_status == FlightStatus.LANDED && i < airplanes.size()) {
                i++;
            }
            airplane = runway.airplanes.get(i);
@@ -171,10 +166,10 @@ public class Runway<T extends Airplane > {
            airplane.setDeparture_time_concrete(timestamp);
         } else {
             // decolare
-            runway.permission_time = timestamp.plusMinutes(5);
+            //runway.permission_time = timestamp.plusMinutes(5);
             Airplane airplane;
             int i = 0;
-            while(runway.airplanes.get(i).flight_status == FlightStatus.DEPARTED) {
+            while(runway.airplanes.get(i).flight_status == FlightStatus.DEPARTED && i < airplanes.size()) {
                 i++;
             }
             airplane = runway.airplanes.get(i);
