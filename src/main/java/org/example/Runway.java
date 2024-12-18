@@ -110,7 +110,7 @@ public class Runway<T extends Airplane > {
                 }
             }
         } catch (IOException e) {
-            System.err.println("Eroare la scrierea în fisierul " + outputFilePath + ": " + e.getMessage());
+            System.err.println("Eroare la scrierea in fisierul " + outputFilePath + ": " + e.getMessage());
         }
     }
 
