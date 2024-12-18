@@ -4,10 +4,15 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.BufferedWriter;
+import java.io.IOException;
+
+import static org.example.Runway.flight_info;
+
 
 public class Main {
     public static void main(String[] args) {
@@ -15,13 +20,14 @@ public class Main {
             System.out.println(args[0]);
             String arg = args[0];
             String inputFile = "src/main/resources/" + arg + "/input.in";
-            List<Runway<?>> runways = new ArrayList<>();
+            Map<String, Runway<?>> runways = new HashMap<>();
 
             try (BufferedReader br = new BufferedReader(new FileReader(inputFile))) {
                 String line;
                 while ((line = br.readLine()) != null) {
 
                     String[] parts = line.split(" - ");
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
                     LocalTime timestamp = LocalTime.parse(parts[0]);
                     String command = parts[1];
 
@@ -37,7 +43,7 @@ public class Main {
                                 wideBodyAirplaneComparator = Runway.TakeoffComparator();
                             }
                             Runway<WideBodyAirplane> wideBodyAirplane = new Runway<>(id, wideBodyAirplaneComparator, utility);
-                            runways.add(wideBodyAirplane);
+                            runways.put(id, wideBodyAirplane);
                         } else if (airplaneAccepted.equals("narrow body")) {
                             Comparator<NarrowBodyAirplane> narrowBodyAirplaneComparator;
                             if (utility.equals("landing")) {
@@ -46,11 +52,13 @@ public class Main {
                                 narrowBodyAirplaneComparator = Runway.TakeoffComparator();
                             }
                             Runway<NarrowBodyAirplane> narrowBodyAirplane = new Runway<>(id, narrowBodyAirplaneComparator, utility);
-                            runways.add(narrowBodyAirplane);
+                            runways.put(id, narrowBodyAirplane);
                         }
+
                     }
 
                     if (command.equals("allocate_plane")) {
+                        Airplane airplane = null;
                         String id_plane = parts[2];
                         String model = parts[3];
                         String id = parts[4];
@@ -58,44 +66,70 @@ public class Main {
                         String destiantion = parts[6];
                         LocalTime departure_time_desired = LocalTime.parse(parts[7]);
                         String id_runway = parts[8];
+                        String emergency = null;
+                        if (parts.length > 9 && parts[9] != null) {
+                            emergency = parts[9];
+                            // System.out.println(emergency);
+                        }
                         if (destiantion.equals("Bucharest")) {
+                            Runway<?> runway = runways.get(id_runway);
                             // doreste sa aterizeze
-                            Airplane airplane = new Airplane(model, id, starting_point, destiantion, departure_time_desired, null, FlightStatus.WAITING_FOR_LANDING, 0);
-                            for (Runway<?> runway : runways) {
-                                if (runway.getId().equals(id_runway)) {
-                                    runway.addAirplane(airplane);
-                                }
+                            if (id_plane.equals("wide body")) {
+                                airplane = new WideBodyAirplane(model, id, starting_point, destiantion, departure_time_desired, null, FlightStatus.WAITING_FOR_LANDING, 0);
+                            } else {
+                                airplane = new NarrowBodyAirplane(model, id, starting_point, destiantion, departure_time_desired, null, FlightStatus.WAITING_FOR_LANDING, 0);
                             }
 
                         } else {
                             // doreste sa decoleze
-                            Airplane airplane = new Airplane(model, id, starting_point, destiantion, departure_time_desired, null, FlightStatus.WAITING_FOR_TAKEOFF, 0);
-                            for (Runway<?> runway : runways) {
-                                if (runway.getId().equals(id_runway)) {
-                                    runway.addAirplane(airplane);
-                                }
+                            if (id_plane.equals("wide body")) {
+                                airplane = new WideBodyAirplane(model, id, starting_point, destiantion, departure_time_desired, null, FlightStatus.WAITING_FOR_TAKEOFF, 0);
+                            } else {
+                                airplane = new NarrowBodyAirplane(model, id, starting_point, destiantion, departure_time_desired, null, FlightStatus.WAITING_FOR_TAKEOFF, 0);
+                            }
+                        }
+
+                        Runway<?> runway = runways.get(id_runway);
+                        try {
+                            if (emergency != null) {
+                                airplane.emergency = 1;
+                                runway.addAirplaneEmergency(airplane, timestamp);
+                            } else {
+                                runway.addAirplane(airplane, timestamp);
+                            }
+
+                            runway.status = 1;
+                        } catch (IncorrectRunwayException e) {
+                            String outputFile = "src/main/resources/" + args[0] + "/board_exceptions.out";
+                            File outFile = new File(outputFile);
+                            outFile.getParentFile().mkdirs();
+
+                            try(BufferedWriter bw = new BufferedWriter(new FileWriter(outFile, true))) {
+                                bw.write(e.getMessage());
+                                bw.newLine();
+
+                            } catch (IOException exception) {
+                                exception.getMessage();
                             }
                         }
 
                     } else if (command.equals("flight_info")) {
                         String airplane_id = parts[2];
-                        for (Runway<?> runway : runways) {
-                            for (Airplane airplane : runway.getAirplanes()) {
-                                if (airplane.getId().equals(airplane_id)) {
-                                    System.out.println(airplane.toString());
-                                }
-                            }
-                        }
+                        flight_info(args[0], runways, airplane_id, timestamp);
+                   } else if (command.equals("runway_info")) {
 
+                        String id_runway = parts[2];
+                        Runway<?> runway = runways.get(id_runway);
+                        runway.Runway_Info(args[0], timestamp, id_runway, runways);
                     }
-
                 }
-
-
 
             } catch (IOException e) {
                 e.printStackTrace();
             }
+
+
+
         } else {
             System.out.println("Tema2");
         }

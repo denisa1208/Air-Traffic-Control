@@ -33,6 +33,7 @@ public class Airplane {
     }
 
     // getters
+
     public String getModel() {
         return model;
     }
@@ -117,7 +118,7 @@ class WideBodyAirplane extends Airplane {
 
     @Override
     public String toString() {
-        return "Wide Body -" + super.toString();
+        return "Wide Body - " + super.toString();
     }
 }
 
@@ -129,6 +130,6 @@ class NarrowBodyAirplane extends Airplane {
 
     @Override
     public String toString() {
-        return "Narrow Body -" + super.toString();
+        return "Narrow Body - " + super.toString();
     }
 }
