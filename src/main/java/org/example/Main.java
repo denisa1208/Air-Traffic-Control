@@ -73,11 +73,6 @@ public class Main {
                         String destiantion = parts[6];
                         LocalTime departure_time_desired = LocalTime.parse(parts[7]);
                         String id_runway = parts[8];
-                        String emergency = null;
-                        if (parts.length > 9 && parts[9] != null) {
-                            emergency = parts[9];
-                            // System.out.println(emergency);
-                        }
                         if (destiantion.equals("Bucharest")) {
                             Runway<?> runway = runways.get(id_runway);
                             // doreste sa aterizeze
@@ -96,16 +91,18 @@ public class Main {
                             }
                         }
 
+                        if (parts.length > 9 && parts[9] != null) {
+                            airplane.emergency = 1;
+                            // System.out.println(emergency);
+                        } else {
+                            airplane.emergency = 0;
+                        }
+
                         Runway<?> runway = runways.get(id_runway);
                         try {
-                            if (emergency != null) {
-                                airplane.emergency = 1;
-                                runway.addAirplaneEmergency(airplane, timestamp);
-                            } else {
-                                runway.addAirplane(airplane, timestamp);
-                            }
+                            runway.addAirplane(airplane, timestamp);
 
-                            runway.status = 1;
+                           // runway.status = 1;
                         } catch (IncorrectRunwayException e) {
                             String outputFile = "src/main/resources/" + args[0] + "/board_exceptions.out";
                             File outFile = new File(outputFile);
@@ -128,12 +125,27 @@ public class Main {
                         String id_runway = parts[2];
                         Runway<?> runway = runways.get(id_runway);
                         runway.Runway_Info(args[0], timestamp, id_runway, runways);
+
                     } else if (command.equals("permission_for_maneuver")) {
                         String id_runway = parts[2];
                         //System.out.println(timestamp);
                         Runway<?> runway = runways.get(id_runway);
 
-                        runway.Runway_permission(timestamp, id_runway, runways);
+                        try {
+                            runway.Runway_permission(timestamp, id_runway, runways);
+                        } catch (UnavailableRunwayException e) {
+                            String outputFile = "src/main/resources/" + args[0] + "/board_exceptions.out";
+                            File outFile = new File(outputFile);
+                            outFile.getParentFile().mkdirs();
+
+                            try(BufferedWriter bw = new BufferedWriter(new FileWriter(outFile, true))) {
+                                bw.write(e.getMessage());
+                                bw.newLine();
+
+                            } catch (IOException exception) {
+                                exception.getMessage();
+                            }
+                        }
 
                     }
                 }

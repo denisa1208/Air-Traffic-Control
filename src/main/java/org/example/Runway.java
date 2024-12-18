@@ -57,7 +57,7 @@ public class Runway<T extends Airplane > {
 
     // prioritate in functie de urgenta la aterizare
     public static <T extends Airplane> Comparator<T> landingEmergencyComparator() {
-        return Comparator.comparingInt((T airplane) -> airplane.getEmergency() == 0 ? 0 : 1)
+        return Comparator.<T, Integer>comparing(airplane -> airplane.getEmergency() == 1 ? 0 : 1)
                 .thenComparing(T::getDeparture_time_desired);
     }
 
@@ -66,19 +66,29 @@ public class Runway<T extends Airplane > {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
             throw new IncorrectRunwayException(timestamp, timestamp.format(formatter) + " | The chosen runway for allocating the plane is incorrect");
         }
-
+        System.out.println("caz");
         airplanes.add((T) airplane);
         airplanes.sort(comparator);
     }
 
     public void addAirplaneEmergency(Airplane airplane, LocalTime timestamp) {
-        airplanes.add(0, (T) airplane);
-        airplanes.sort((airplane1, airplane2) -> {
-            if (airplane1.getEmergency() == 1 && airplane2.getEmergency() == 1) {
-                return airplane1.getDeparture_time_desired().compareTo(airplane2.getDeparture_time_desired());
-            }
-            return 0;
-        });
+        int i = 0;
+        while(airplanes.get(i).emergency == 1) {
+            i++;
+        }
+        if (i == 0) {
+            airplanes.add(0, (T) airplane);
+        } else {
+            airplanes.add(i, (T) airplane);
+        }
+
+        System.out.println("caz em" + airplane.toString());
+//        airplanes.sort((airplane1, airplane2) -> {
+//            if (airplane1.getEmergency() == 1 && airplane2.getEmergency() == 1) {
+//                return airplane1.getDeparture_time_desired().compareTo(airplane2.getDeparture_time_desired());
+//            }
+//            return 0;
+//        });
     }
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -119,9 +129,17 @@ public class Runway<T extends Airplane > {
         Runway<?> runway = runways.get(id_runway);
         int ok = 1; // runway is free
         String status_runway = "FREE";
-        if (runway.permission_time != null && timestamp.isBefore(runway.permission_time)) {
+        //System.out.println(id_runway + " " + timestamp + " -" + runway.permission_time);
+        if (runway.permission_time != null && (timestamp.isBefore(runway.permission_time) || timestamp.equals(runway.permission_time))) {
            status_runway = "OCCUPIED";
+
         }
+//        String status_runway = "";
+//        if (runway.status == 0) {
+//            status_runway = "FREE";
+//        } else if (runway.status == 1) {
+//            status_runway = "OCCUPIED";
+//        }
 
 //        for (Airplane airplane : runway.getAirplanes()) {
 //            if (airplane.flight_status == FlightStatus.DEPARTED || airplane.flight_status == FlightStatus.LANDED) {
@@ -155,31 +173,47 @@ public class Runway<T extends Airplane > {
 
     }
 
-    public void Runway_permission(LocalTime timestamp, String id_runway, Map<String, Runway<?>> runways) {
+    public void Runway_permission(LocalTime timestamp, String id_runway, Map<String, Runway<?>> runways) throws UnavailableRunwayException {
         Runway<?> runway = runways.get(id_runway);
-        if (runway.utility.equals("landing")) {
-            // aterizare
-           runway.permission_time = timestamp.plusMinutes(10);
-           //System.out.println(runway.permission_time + " " +  timestamp.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
-           Airplane airplane = null;
-           int i = 0;
-           while(runway.airplanes.get(i).flight_status == FlightStatus.LANDED && i < airplanes.size()) {
-               i++;
-           }
-           airplane = runway.airplanes.get(i);
-           airplane.flight_status = FlightStatus.LANDED;
-           airplane.setDeparture_time_concrete(timestamp);
-        } else {
-            // decolare
-            runway.permission_time = timestamp.plusMinutes(5);
-            Airplane airplane = null;
-            int i = 0;
-            while(runway.airplanes.get(i).flight_status == FlightStatus.DEPARTED && i < airplanes.size()) {
-                i++;
+        if (runway.permission_time == null || runway.permission_time.isBefore(timestamp)) {
+            if (runway.utility.equals("landing")) {
+                // aterizare
+                runway.permission_time = timestamp.plusMinutes(10);
+                //System.out.println(runway.permission_time + " " +  timestamp.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+                Airplane airplane = null;
+                int i = 0;
+                // mai intai luam avionul care are urgent de pana acum
+                while(runway.airplanes.get(i).flight_status == FlightStatus.LANDED && i < airplanes.size()) {
+                    i++;
+                }
+                airplane = runway.airplanes.get(i);
+
+                airplane.flight_status = FlightStatus.LANDED;
+                airplane.setDeparture_time_concrete(timestamp);
+                //System.out.println(airplane.toString());
+            } else {
+                // decolare
+                //System.out.println(runway.permission_time + "timp");
+
+                runway.permission_time = timestamp.plusMinutes(5);
+                Airplane airplane = null;
+                int i = 0;
+                while(runway.airplanes.get(i).flight_status == FlightStatus.DEPARTED && i < airplanes.size()) {
+                    i++;
+                }
+                airplane = runway.airplanes.get(i);
+
+                airplane.flight_status = FlightStatus.DEPARTED;
+                airplane.setDeparture_time_concrete(timestamp);
+                //System.out.println(airplane.toString());
             }
-            airplane = runway.airplanes.get(i);
-            airplane.flight_status = FlightStatus.DEPARTED;
-            airplane.setDeparture_time_concrete(timestamp);
+            runway.status = 0;
+        } else {
+            runway.status = 1;
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+            throw new UnavailableRunwayException(timestamp, timestamp.format(formatter) + " | The chosen runway for maneuver is currently occupied");
         }
+
+
     }
 }
