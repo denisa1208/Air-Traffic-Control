@@ -121,6 +121,11 @@ public class Main {
                         String id_runway = parts[2];
                         Runway<?> runway = runways.get(id_runway);
                         runway.Runway_Info(args[0], timestamp, id_runway, runways);
+                    } else if (command.equals("permission_for_maneuver")) {
+                        String id_runway = parts[2];
+                        Runway<?> runway = runways.get(id_runway);
+                        runway.Runway_permission(args[0], timestamp, id_runway, runways);
+
                     }
                 }
 

@@ -18,6 +18,7 @@ public class Runway<T extends Airplane > {
     Comparator<T> comparator;
     String utility;
     int status; // 1 - occupied, 0 - free
+    LocalTime permission_time;
 
     public Runway(String id, Comparator<T> comparator, String utility) {
         this.id = id;
@@ -118,13 +119,13 @@ public class Runway<T extends Airplane > {
         Runway<?> runway = runways.get(id_runway);
         int ok = 1; // runway is free
         String status_runway = "FREE";
-        for (Airplane airplane : runway.getAirplanes()) {
-            if (airplane.flight_status == FlightStatus.DEPARTED || airplane.flight_status == FlightStatus.LANDED) {
-                ok = 0;
-                status_runway = "OCCUPIED";
-                break;
-            }
-        }
+//        for (Airplane airplane : runway.getAirplanes()) {
+//            if (airplane.flight_status == FlightStatus.DEPARTED || airplane.flight_status == FlightStatus.LANDED) {
+//                ok = 0;
+//                status_runway = "OCCUPIED";
+//                break;
+//            }
+//        }
 
 
         System.out.println(id_runway + " - " + status_runway);
@@ -142,15 +143,43 @@ public class Runway<T extends Airplane > {
             bw.write(id_runway + " - "+ status_runway);
             bw.newLine();
             for (Airplane airplane : runway.getAirplanes()) {
-                bw.write(airplane.toString());
-                bw.newLine();
+                if (airplane.flight_status == FlightStatus.WAITING_FOR_LANDING || airplane.flight_status == FlightStatus.WAITING_FOR_TAKEOFF) {
+                    bw.write(airplane.toString());
+                    bw.newLine();
+                }
+
             }
 
         } catch (IOException exception) {
             exception.getMessage();
         }
 
+    }
 
-
+    public void Runway_permission(String filename, LocalTime timestamp, String id_runway, Map<String, Runway<?>> runways) {
+        Runway<?> runway = runways.get(id_runway);
+        if (runway.utility.equals("landing")) {
+            // aterizare
+           runway.permission_time = timestamp.plusMinutes(10);
+           Airplane airplane;
+           int i = 0;
+           while(runway.airplanes.get(i).flight_status == FlightStatus.LANDED) {
+               i++;
+           }
+           airplane = runway.airplanes.get(i);
+           airplane.flight_status = FlightStatus.LANDED;
+           airplane.setDeparture_time_concrete(timestamp);
+        } else {
+            // decolare
+            runway.permission_time = timestamp.plusMinutes(5);
+            Airplane airplane;
+            int i = 0;
+            while(runway.airplanes.get(i).flight_status == FlightStatus.DEPARTED) {
+                i++;
+            }
+            airplane = runway.airplanes.get(i);
+            airplane.flight_status = FlightStatus.DEPARTED;
+            airplane.setDeparture_time_concrete(timestamp);
+        }
     }
 }
