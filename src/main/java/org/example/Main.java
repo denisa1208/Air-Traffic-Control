@@ -31,12 +31,10 @@ public class Main {
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
                     LocalTime timestamp = null;
                     try {
-                        timestamp = LocalTime.parse(parts[0], formatter); // Parsăm timestamp-ul
+                        timestamp = LocalTime.parse(parts[0], formatter);
                     } catch (DateTimeParseException e) {
-                        // Tratarea erorii de parsare
                         System.out.println("Eroare la parsarea timestamp-ului: " + parts[0]);
-                        // Poți să setezi un timestamp implicit, de exemplu:
-                        timestamp = LocalTime.of(0, 0, 0); // Setăm un timestamp implicit la 00:00:00
+                        timestamp = LocalTime.of(0, 0, 0);
                     }
                     String command = (parts.length > 1) ? parts[1] : "";
 
