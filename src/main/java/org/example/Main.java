@@ -120,6 +120,7 @@ public class Main {
                     } else if (command.equals("flight_info")) {
                         String airplane_id = parts[2];
                         flight_info(args[0], runways, airplane_id, timestamp);
+
                    } else if (command.equals("runway_info")) {
 
                         String id_runway = parts[2];

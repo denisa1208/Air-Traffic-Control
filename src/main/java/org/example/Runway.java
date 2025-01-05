@@ -134,21 +134,6 @@ public class Runway<T extends Airplane > {
            status_runway = "OCCUPIED";
 
         }
-//        String status_runway = "";
-//        if (runway.status == 0) {
-//            status_runway = "FREE";
-//        } else if (runway.status == 1) {
-//            status_runway = "OCCUPIED";
-//        }
-
-//        for (Airplane airplane : runway.getAirplanes()) {
-//            if (airplane.flight_status == FlightStatus.DEPARTED || airplane.flight_status == FlightStatus.LANDED) {
-//                ok = 0;
-//                status_runway = "OCCUPIED";
-//                break;
-//            }
-//        }
-
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH-mm-ss");
         String date = timestamp.format(formatter);
