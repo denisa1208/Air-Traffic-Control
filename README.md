@@ -70,3 +70,4 @@ De asemenea, trebuia sa ma asigur ca in timpul aterizarii, decolarii, pista este
 
 
 
+

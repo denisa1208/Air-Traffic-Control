@@ -83,12 +83,7 @@ public class Runway<T extends Airplane > {
         }
 
         System.out.println("caz em" + airplane.toString());
-//        airplanes.sort((airplane1, airplane2) -> {
-//            if (airplane1.getEmergency() == 1 && airplane2.getEmergency() == 1) {
-//                return airplane1.getDeparture_time_desired().compareTo(airplane2.getDeparture_time_desired());
-//            }
-//            return 0;
-//        });
+
     }
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -175,7 +170,7 @@ public class Runway<T extends Airplane > {
 
                 airplane.flight_status = FlightStatus.LANDED;
                 airplane.setDeparture_time_concrete(timestamp);
-                //System.out.println(airplane.toString());
+                // System.out.println(airplane.toString());
             } else {
                 // decolare
                 //System.out.println(runway.permission_time + "timp");
